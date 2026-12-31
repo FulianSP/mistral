@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>California Games 1987</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ffa502 50%, #ff6b6b 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            touch-action: none;
+        }
+        
+        #game-container {
+            width: 100vw;
+            height: 100vh;
+            max-width: 500px;
+            max-height: 900px;
+            background: #000;
+            border: 4px solid #fff;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(255, 107, 107, 0.5);
+        }
+        
+        .screen {
+            flex: 1;
+            display: none;
+            flex-direction: column;
+            padding: 20px;
+            color: #fff;
+            text-align: center;
+        }
+        
+        .screen.active {
+            display: flex;
+        }
+        
+        .title-screen {
+            background: linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            justify-content: center;
+        }
+        
+        .game-title {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #ffd700;
+            text-shadow: 3px 3px 0 #ff6b6b, 6px 6px 0 #000;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+        
+        .game-subtitle {
+            font-size: 1.2em;
+            color: #00d4ff;
+            margin-bottom: 40px;
+        }
+        
+        .blink {
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+        
+        .menu-btn {
+            background: linear-gradient(180deg, #ff6b6b, #ee5a5a);
+            border: 3px solid #fff;
+            color: #fff;
+            font-family: 'Courier New', monospace;
+            font-size: 1.2em;
+            font-weight: bold;
+            padding: 15px 30px;
+            margin: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-shadow: 2px 2px 0 #000;
+            box-shadow: 0 4px 0 #000;
+            transition: all 0.1s;
+            width: 80%;
+        }
+        
+        .menu-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 #000;
+        }
+        
+        .menu-btn.secondary {
+            background: linear-gradient(180deg, #00d4ff, #0099cc);
+        }
+        
+        .menu-btn.green {
+            background: linear-gradient(180deg, #2ecc71, #27ae60);
+        }
+        
+        .sports-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            padding: 20px;
+            flex: 1;
+            align-content: start;
+        }
+        
+        .sport-card {
+            background: linear-gradient(135deg, #2d2d44, #1a1a2e);
+            border: 3px solid #00d4ff;
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .sport-card:active {
+            transform: scale(0.95);
+            border-color: #ffd700;
+        }
+        
+        .sport-icon {
+            font-size: 2.5em;
+            margin-bottom: 8px;
+        }
+        
+        .sport-name {
+            font-size: 0.9em;
+            font-weight: bold;
+            color: #ffd700;
+        }
+        
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            font-size: 0.9em;
+        }
+        
+        .hud-item {
+            color: #ffd700;
+        }
+        
+        .game-canvas {
+            flex: 1;
+            background: linear-gradient(180deg, #87CEEB 0%, #E0F6FF 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .touch-controls {
+            display: flex;
+            justify-content: space-around;
+            padding: 15px;
+            background: #1a1a2e;
+            gap: 10px;
+        }
+        
+        .touch-btn {
+            flex: 1;
+            height: 70px;
+            border: 3px solid #fff;
+            border-radius: 10px;
+            background: linear-gradient(180deg, #444, #222);
+            color: #fff;
+            font-size: 1.5em;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.1s;
+        }
+        
+        .touch-btn:active, .touch-btn.pressed {
+            background: linear-gradient(180deg, #ff6b6b, #ee5a5a);
+            transform: scale(0.95);
+        }
+        
+        .touch-btn.action {
+            background: linear-gradient(180deg, #2ecc71, #27ae60);
+        }
+        
+        .touch-btn.action:active, .touch-btn.action.pressed {
+            background: linear-gradient(180deg, #ffd700, #ffaa00);
+        }
+        
+        .score-popup {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2em;
+            font-weight: bold;
+            color: #ffd700;
+            text-shadow: 2px 2px 0 #000;
+            pointer-events: none;
+            animation: scorePop 1s forwards;
+        }
+        
+        @keyframes scorePop {
+            0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -100%) scale(1.5); }
+        }
+        
+        .result-screen {
+            background: linear-gradient(180deg, #1a1a2e, #0f3460);
+            justify-content: center;
+        }
+        
+        .result-title {
+            font-size: 2em;
+            color: #ffd700;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 0 #000;
+        }
+        
+        .result-score {
+            font-size: 3em;
+            color: #00d4ff;
+            margin-bottom: 30px;
+        }
+        
+        .back-btn {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: #ff6b6b;
+            border: 2px solid #fff;
+            color: #fff;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            z-index: 100;
+        }
+        
+        .sunset-bg {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 40%;
+            background: linear-gradient(180deg, transparent 0%, #ff6b6b 30%, #ffa502 60%, #ffd700 100%);
+            opacity: 0.3;
+        }
+        
+        .wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: #0099cc;
+            border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <!-- Title Screen -->
+        <div id="title-screen" class="screen title-screen active">
+            <div class="sunset-bg"></div>
+            <div class="wave"></div>
+            <div class="game-title">CALIFORNIA</div>
+            <div class="game-title">GAMES</div>
+            <div class="game-subtitle">1987 · EPYX STYLE</div>
+            <button class="menu-btn" onclick="showScreen('sports-select')">INSERTAR MONEDA</button>
+            <button class="menu-btn secondary" onclick="showScreen('howto')">CÓMO JUGAR</button>
+            <p class="blink" style="margin-top: 30px; color: #00d4ff;">TOCA PARA EMPEZAR</p>
+        </div>
+        
+        <!-- How to play -->
+        <div id="howto" class="screen" style="background: #1a1a2e;">
+            <h2 style="color: #ffd700; margin-bottom: 20px;">CÓMO JUGAR</h2>
+            <div style="text-align: left; line-height: 1.8; font-size: 0.95em;">
+                <p style="color: #00d4ff;">🏄‍♂️ 6 DEPORTES CALIFORNIANOS</p>
+                <p>• Half Pipe Skateboard</p>
+                <p>• Foot Bag</p>
+                <p>• Surfing</p>
+                <p>• Roller Skating</p>
+                <p>• BMX Racing</p>
+                <p>• Flying Disc</p>
+                <br>
+                <p style="color: #ffd700;">📱 CONTROLES TÁCTILES</p>
+                <p>• Usa los botones en pantalla</p>
+                <p>• Desliza para moverte</p>
+                <p>• Toca para saltar/acción</p>
+                <br>
+                <p style="color: #2ecc71;">🏆 Objetivo: Conseguir la mayor puntuación!</p>
+            </div>
+            <button class="menu-btn" onclick="showScreen('title-screen')" style="margin-top: 20px;">VOLVER</button>
+        </div>
+        
+        <!-- Sports Select -->
+        <div id="sports-select" class="screen" style="background: #0f3460;">
+            <h2 style="color: #ffd700; margin-bottom: 15px;">ELIGE TU DEPORTE</h2>
+            <div class="sports-grid">
+                <div class="sport-card" onclick="startGame('halfpipe')">
+                    <div class="sport-icon">🛹</div>
+                    <div class="sport-name">HALF PIPE</div>
+                </div>
+                <div class="sport-card" onclick="startGame('footbag')">
+                    <div class="sport-icon">🫐</div>
+                    <div class="sport-name">FOOT BAG</div>
+                </div>
+                <div class="sport-card" onclick="startGame('surfing')">
+                    <div class="sport-icon">🏄</div>
+                    <div class="sport-name">SURFING</div>
+                </div>
+                <div class="sport-card" onclick="startGame('skating')">
+                    <div class="sport-icon">🛼</div>
+                    <div class="sport-name">SKATING</div>
+                </div>
+                <div class="sport-card" onclick="startGame('bmx')">
+                    <div class="sport-icon">🚲</div>
+                    <div class="sport-name">BMX RACING</div>
+                </div>
+                <div class="sport-card" onclick="startGame('frisbee')">
+                    <div class="sport-icon">🥏</div>
+                    <div class="sport-name">FRISBEE</div>
+                </div>
+            </div>
+            <button class="menu-btn secondary" onclick="showScreen('title-screen')">VOLVER</button>
+        </div>
+        
+        <!-- Game Screen -->
+        <div id="game-screen" class="screen" style="padding: 0;">
+            <button class="back-btn" onclick="showScreen('sports-select')">← MENÚ</button>
+            <div class="hud">
+                <span class="hud-item">PUNTOS: <span id="hud-score">0</span></span>
+                <span class="hud-item" id="hud-game-name">JUEGO</span>
+                <span class="hud-item">NIVEL: <span id="hud-level">1</span></span>
+            </div>
+            <div id="game-canvas" class="game-canvas">
+                <canvas id="gameCanvas" width="480" height="600" style="width: 100%; height: 100%;"></canvas>
+                <div id="score-popup"></div>
+            </div>
+            <div class="touch-controls" id="touch-controls">
+                <div class="touch-btn" id="btn-left" onclick="touchAction('left')">←</div>
+                <div class="touch-btn" id="btn-action" onclick="touchAction('action')">💥</div>
+                <div class="touch-btn" id="btn-right" onclick="touchAction('right')">→</div>
+            </div>
+        </div>
+        
+        <!-- Result Screen -->
+        <div id="result-screen" class="screen result-screen">
+            <div class="result-title">¡BUEN TRABAJO!</div>
+            <div class="result-score" id="final-score">0</div>
+            <p style="color: #fff; margin-bottom: 30px;" id="result-message">Puntos conseguidos</p>
+            <button class="menu-btn green" onclick="startGame(currentGame)">OTRA VEZ</button>
+            <button class="menu-btn secondary" onclick="showScreen('sports-select')">ELIGIR OTRO DEPORTES</button>
+        </div>
+    </div>
+    
+    <script>
+        let currentGame = null;
+        let gameState = {};
+        let gameLoop = null;
+        let canvas, ctx;
+        let touchState = { left: false, right: false, action: false };
+        let lastTouchTime = { left: 0, right: 0, action: 0 };
+        
+        // Initialize
+        window.onload = function() {
+            canvas = document.getElementById('gameCanvas');
+            ctx = canvas.getContext('2d');
+        };
+        
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if (id !== 'game-screen' && gameLoop) {
+                cancelAnimationFrame(gameLoop);
+                gameLoop = null;
+            }
+        }
+        
+        function startGame(gameName) {
+            currentGame = gameName;
+            showScreen('game-screen');
+            document.getElementById('hud-game-name').textContent = gameName.toUpperCase();
+            document.getElementById('hud-score').textContent = '0';
+            document.getElementById('hud-level').textContent = '1';
+            
+            // Initialize game state
+            gameState = {
+                score: 0,
+                level: 1,
+                gameOver: false,
+                ...getInitialState(gameName)
+            };
+            
+            // Start game loop
+            if (gameLoop) cancelAnimationFrame(gameLoop);
+            gameLoop = requestAnimationFrame(gameTick);
+        }
+        
+        function getInitialState(gameName) {
+            const states = {
+                halfpipe: { playerX: 240, playerY: 500, playerVY: 0, tricks: [], combo: 0, timeLeft: 30 },
+                footbag: { bagX: 240, bagY: 100, bagVX: 0, bagVY: 0, hits: 0, misses: 0 },
+                surfing: { surferX: 240, waveOffset: 0, speed: 5, score: 0, distance: 0 },
+                skating: { skaterX: 240, skaterY: 500, obstacles: [], speed: 3 },
+                bmx: { riderX: 100, riderY: 450, obstacles: [], distance: 0, speed: 4 },
+                frisbee: { discX: 240, discY: 400, discVX: 0, discVY: 0, throws: 0, catches: 0 }
+            };
+            return states[gameName] || {};
+        }
+        
+        function gameTick() {
+            if (!currentGame || gameState.gameOver) return;
+            
+            updateGame();
+            drawGame();
+            
+            gameLoop = requestAnimationFrame(gameTick);
+        }
+        
+        function updateGame() {
+            switch(currentGame) {
+                case 'halfpipe': updateHalfpipe(); break;
+                case 'footbag': updateFootbag(); break;
+                case 'surfing': updateSurfing(); break;
+                case 'skating': updateSkating(); break;
+                case 'bmx': updateBMX(); break;
+                case 'frisbee': updateFrisbee(); break;
+            }
+        }
+        
+        function drawGame() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            switch(currentGame) {
+                case 'halfpipe': drawHalfpipe(); break;
+                case 'footbag': drawFootbag(); break;
+                case 'surfing': drawSurfing(); break;
+                case 'skating': drawSkating(); break;
+                case 'bmx': drawBMX(); break;
+                case 'frisbee': drawFrisbee(); break;
+            }
+        }
+        
+        // ============ HALF PIPE SKATEBOARD ============
+        function updateHalfpipe() {
+            // Simple physics for skateboarder on halfpipe
+            gameState.playerVY += 0.5; // gravity
+            gameState.playerY += gameState.playerVY;
+            
+            // Halfpipe bounds
+            const pipeBottom = 550;
+            const pipeTop = 100;
+            
+            if (gameState.playerY > pipeBottom) {
+                gameState.playerY = pipeBottom;
+                gameState.playerVY = -Math.abs(gameState.playerVY) * 0.8;
+            }
+            if (gameState.playerY < pipeTop) {
+                gameState.playerY = pipeTop;
+                gameState.playerVY = Math.abs(gameState.playerVY) * 0.8;
+            }
+            
+            // Horizontal movement
+            if (touchState.left) gameState.playerX -= 5;
+            if (touchState.right) gameState.playerX += 5;
+            gameState.playerX = Math.max(50, Math.min(430, gameState.playerX));
+            
+            // Timer
+            gameState.timeLeft -= 0.016;
+            if (gameState.timeLeft <= 0) {
+                endGame();
+            }
+        }
+        
+        function drawHalfpipe() {
+            // Sky gradient
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            skyGrad.addColorStop(0, '#FF6B6B');
+            skyGrad.addColorStop(0.5, '#FFA502');
+            skyGrad.addColorStop(1, '#FFD700');
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Sun
+            ctx.fillStyle = '#FFD700';
+            ctx.beginPath();
+            ctx.arc(400, 100, 50, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Halfpipe
+            ctx.fillStyle = '#8B4513';
+            ctx.beginPath();
+            ctx.moveTo(0, 600);
+            ctx.quadraticCurveTo(240, 400, 480, 600);
+            ctx.lineTo(480, 600);
+            ctx.lineTo(0, 600);
+            ctx.fill();
+            
+            // Pipe lines
+            ctx.strokeStyle = '#654321';
+            ctx.lineWidth = 3;
+            for (let i = 0; i < 5; i++) {
+                ctx.beginPath();
+                ctx.moveTo(50 + i * 80, 600);
+                ctx.quadraticCurveTo(240, 420 + i * 20, 430 - i * 80, 600);
+                ctx.stroke();
+            }
+            
+            // Skateboarder
+            ctx.fillStyle = '#FF0000';
+            ctx.fillRect(gameState.playerX - 15, gameState.playerY - 30, 30, 40);
+            ctx.fillStyle = '#000';
+            ctx.fillRect(gameState.playerX - 20, gameState.playerY + 10, 40, 8);
+            
+            // Timer
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 24px Courier New';
+            ctx.fillText('TIEMPO: ' + Math.ceil(gameState.timeLeft), 20, 40);
+        }
+        
+        // ============ FOOT BAG ============
+        function updateFootbag() {
+            // Bag physics
+            gameState.bagVY += 0.3; // gravity
+            gameState.bagX += gameState.bagVX;
+            gameState.bagY += gameState.bagVY;
+            
+            // Bounce off top
+            if (gameState.bagY < 50) {
+                gameState.bagY = 50;
+                gameState.bagVY = Math.abs(gameState.bagVY);
+            }
+            
+            // Wrap around sides
+            if (gameState.bagX < 0) gameState.bagX = canvas.width;
+            if (gameState.bagX > canvas.width) gameState.bagX = 0;
+            
+            // Ground collision
+            if (gameState.bagY > 550) {
+                gameState.misses++;
+                gameState.bagY = 100;
+                gameState.bagVY = 0;
+                gameState.bagVX = (Math.random() - 0.5) * 4;
+                if (gameState.misses >= 3) {
+                    endGame();
+                }
+            }
+            
+            // Player (at bottom)
+            const playerX = 240;
+            if (touchState.left) gameState.playerX = (gameState.playerX || 240) - 5;
+            if (touchState.right) gameState.playerX = (gameState.playerX || 240) + 5;
+            gameState.playerX = Math.max(50, Math.min(430, gameState.playerX || 240));
+        }
+        
+        function drawFootbag() {
+            // Beach background
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, 400);
+            skyGrad.addColorStop(0, '#87CEEB');
+            skyGrad.addColorStop(1, '#E0F6FF');
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, canvas.width, 400);
+            
+            // Golden Gate Bridge silhouette
+            ctx.fillStyle = '#FF4500';
+            ctx.fillRect(50, 200, 10, 200);
+            ctx.fillRect(420, 200, 10, 200);
+            ctx.strokeStyle = '#FF4500';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(55, 220);
+            ctx.quadraticCurveTo(240, 280, 425, 220);
+            ctx.stroke();
+            
+            // Sand
+            ctx.fillStyle = '#F4A460';
+            ctx.fillRect(0, 400, canvas.width, 200);
+            
+            // Foot bag
+            ctx.fillStyle = '#FF1493';
+            ctx.beginPath();
+            ctx.arc(gameState.bagX, gameState.bagY, 15, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Player
+            const px = gameState.playerX || 240;
+            ctx.fillStyle = '#4169E1';
+            ctx.fillRect(px - 20, 520, 40, 60);
+            ctx.fillStyle = '#FFD700';
+            ctx.beginPath();
+            ctx.arc(px, 510, 20, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Hits counter
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 24px Courier New';
+            ctx.fillText('GOLPES: ' + gameState.hits, 20, 40);
+            ctx.fillText('FALLOS: ' + gameState.misses + '/3', 20, 70);
+        }
+        
+        // ============ SURFING ============
+        function updateSurfing() {
+            gameState.waveOffset += gameState.speed * 0.1;
+            gameState.distance += gameState.speed;
+            
+            // Surfer movement
+            if (touchState.left) gameState.surferX -= 4;
+            if (touchState.right) gameState.surferX += 4;
+            gameState.surferX = Math.max(50, Math.min(430, gameState.surferX));
+            
+            // Speed boost on action
+            if (touchState.action) {
+                gameState.speed = Math.min(15, gameState.speed + 0.5);
+                gameState.score += 10;
+            } else {
+                gameState.speed = Math.max(3, gameState.speed - 0.1);
+            }
+            
+            gameState.score = Math.floor(gameState.distance);
+            document.getElementById('hud-score').textContent = gameState.score;
+        }
+        
+        function drawSurfing() {
+            // Sky
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, 300);
+            skyGrad.addColorStop(0, '#FF6B6B');
+            skyGrad.addColorStop(1, '#FFA502');
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, canvas.width, 300);
+            
+            // Sun
+            ctx.fillStyle = '#FFD700';
+            ctx.beginPath();
+            ctx.arc(240, 150, 60, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Ocean
+            ctx.fillStyle = '#0099CC';
+            ctx.fillRect(0, 300, canvas.width, 300);
+            
+            // Waves
+            ctx.strokeStyle = '#00FFFF';
+            ctx.lineWidth = 3;
+            for (let i = 0; i < 5; i++) {
+                ctx.beginPath();
+                for (let x = 0; x < canvas.width; x += 10) {
+                    const y = 350 + i * 50 + Math.sin((x + gameState.waveOffset * 50) * 0.02) * 20;
+                    if (x === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+            }
+            
+            // Surfer
+            ctx.save();
+            ctx.translate(gameState.surferX, 450);
+            ctx.rotate(Math.sin(gameState.waveOffset * 5) * 0.2);
+            // Surfboard
+            ctx.fillStyle = '#FFD700';
+            ctx.beginPath();
+            ctx.ellipse(0, 20, 40, 10, 0, 0, Math.PI * 2);
+            ctx.fill();
+            // Surfer body
+            ctx.fillStyle = '#FF0000';
+            ctx.fillRect(-10, -30, 20, 50);
+            ctx.fillStyle = '#FFD700';
+            ctx.beginPath();
+            ctx.arc(0, -40, 15, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+        
+        // ============ ROLLER SKATING ============
+        function updateSkating() {
+            // Move obstacles
+            gameState.obstacles.forEach(o => o.x -= gameState.speed);
+            gameState.obstacles = gameState.obstacles.filter(o => o.x > -50);
+            
+            // Spawn obstacles
+            if (Math.random() < 0.02) {
+                gameState.obstacles.push({ x: canvas.width, y: 450 + Math.random() * 100, type: 'cone' });
+            }
+            
+            // Skater movement
+            if (touchState.left) gameState.skaterX -= 5;
+            if (touchState.right) gameState.skaterX += 5;
+            gameState.skaterX = Math.max(30, Math.min(450, gameState.skaterX));
+            
+            // Jump
+            if (touchState.action && gameState.skaterY >= 500) {
+                gameState.skaterY = 450;
+            }
+            if (gameState.skaterY < 500) {
+                gameState.skaterY += 5;
+            }
+            
+            // Collision detection
+            gameState.obstacles.forEach(o => {
+                if (Math.abs(o.x - gameState.skaterX) < 30 && Math.abs(o.y - gameState.skaterY) < 40) {
+                    if (gameState.skaterY >= 490) {
+                        gameState.score -= 50;
+                        o.x = -100; // Remove obstacle
+                    } else {
+                        gameState.score += 10;
+                        o.x = -100;
+                    }
+                }
+            });
+            
+            gameState.score += 1;
+            document.getElementById('hud-score').textContent = Math.max(0, gameState.score);
+        }
+        
+        function drawSkating() {
+            // Beach boardwalk
+            ctx.fillStyle = '#87CEEB';
+            ctx.fillRect(0, 0, canvas.width, 300);
+            ctx.fillStyle = '#DEB887';
+            ctx.fillRect(0, 300, canvas.width, 300);
+            
+            // Boardwalk lines
+            ctx.strokeStyle = '#8B4513';
+            ctx.lineWidth = 2;
+            for (let i = 0; i < 10; i++) {
+                ctx.beginPath();
+                ctx.moveTo(0, 320 + i * 30);
+                ctx.lineTo(canvas.width, 320 + i * 30);
+                ctx.stroke();
+            }
+            
+            // Obstacles
+            gameState.obstacles.forEach(o => {
+                ctx.fillStyle = '#FF4500';
+                ctx.beginPath();
+                ctx.moveTo(o.x, o.y + 20);
+                ctx.lineTo(o.x - 15, o.y + 40);
+                ctx.lineTo(o.x + 15, o.y + 40);
+                ctx.fill();
+            });
+            
+            // Skater
+            ctx.fillStyle = '#9932CC';
+            ctx.fillRect(gameState.skaterX - 15, gameState.skaterY - 40, 30, 50);
+            ctx.fillStyle = '#FFD700';
+            ctx.beginPath();
+            ctx.arc(gameState.skaterX, gameState.skaterY - 50, 15, 0, Math.PI * 2);
+            ctx.fill();
+            // Skates
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(gameState.skaterX - 20, gameState.skaterY + 10, 15, 5);
+            ctx.fillRect(gameState.skaterX + 5, gameState.skaterY + 10, 15, 5);
+        }
+        
+        // ============ BMX RACING ============
+        function updateBMX() {
+            gameState.distance += gameState.speed;
+            
+            // Move obstacles
+            gameState.obstacles.forEach(o => o.x -= gameState.speed * 2);
+            gameState.obstacles = gameState.obstacles.filter(o => o.x > -50);
+            
+            // Spawn obstacles
+            if (Math.random() < 0.015) {
+                gameState.obstacles.push({ x: canvas.width, y: 480, type: 'jump' });
+            }
+            
+            // Rider movement
+            if (touchState.left) gameState.riderX -= 4;
+            if (touchState.right) gameState.riderX += 4;
+            gameState.riderX = Math.max(50, Math.min(300, gameState.riderX));
+            
+            // Jump
+            if (touchState.action && gameState.riderY >= 480) {
+                gameState.riderY = 400;
+            }
+            if (gameState.riderY < 480) {
+                gameState.riderY += 8;
+            }
+            
+            // Pedaling speed
+            if (touchState.action) {
+                gameState.speed = Math.min(10, gameState.speed + 0.2);
+            } else {
+                gameState.speed = Math.max(2, gameState.speed - 0.05);
+            }
+            
+            gameState.score = Math.floor(gameState.distance);
+            document.getElementById('hud-score').textContent = gameState.score;
+        }
+        
+        function drawBMX() {
+            // Desert sky
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, 400);
+            skyGrad.addColorStop(0, '#FF6B6B');
+            skyGrad.addColorStop(1, '#FFA502');
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, canvas.width, 400);
+            
+            // Desert ground
+            ctx.fillStyle = '#DEB887';
+            ctx.fillRect(0, 480, canvas.width, 120);
+            
+            // Track
+            ctx.fillStyle = '#8B4513';
+            ctx.fillRect(0, 500, canvas.width, 100);
+            
+            // Obstacles (jumps)
+            gameState.obstacles.forEach(o => {
+                ctx.fillStyle = '#654321';
+                ctx.beginPath();
+                ctx.moveTo(o.x - 30, 500);
+                ctx.lineTo(o.x, 460);
+                ctx.lineTo(o.x + 30, 500);
+                ctx.fill();
+            });
+            
+            // BMX rider
+            ctx.save();
+            ctx.translate(gameState.riderX, gameState.riderY);
+            // Bike
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(-20, 20, 15, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(20, 20, 15, 0, Math.PI * 2);
+            ctx.stroke();
+            // Frame
+            ctx.beginPath();
+            ctx.moveTo(-20, 20);
+            ctx.lineTo(0, 0);
+            ctx.lineTo(20, 20);
+            ctx.stroke();
+            // Rider
+            ctx.fillStyle = '#FF0000';
+            ctx.fillRect(-10, -30, 20, 30);
+            ctx.fillStyle = '#FFD700';
+            ctx.beginPath();
+            ctx.arc(0, -40, 12, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+        
+        // ============ FLYING DISC (FRISBEE) ============
+        function updateFrisbee() {
+            if (gameState.discVY !== 0 || gameState.discVX !== 0) {
+                // Disc in flight
+                gameState.discVY += 0.2; // gravity
+                gameState.discX += gameState.discVX;
+                gameState.discY += gameState.discVY;
+                
+                // Bounce off ground
+                if (gameState.discY > 550) {
+                    gameState.discY = 550;
+                    gameState.discVY = -Math.abs(gameState.discVY) * 0.5;
+                    gameState.discVX *= 0.8;
+                    if (Math.abs(gameState.discVY) < 1) {
+                        gameState.discVY = 0;
+                        gameState.discVX = 0;
+                        gameState.throws++;
+                        if (gameState.throws >= 5) {
+                            endGame();
+                        }
+                    }
+                }
+            }
+        }
+        
+        function drawFrisbee() {
+            // Park background
+            ctx.fillStyle = '#87CEEB';
+            ctx.fillRect(0, 0, canvas.width, 400);
+            ctx.fillStyle = '#228B22';
+            ctx.fillRect(0, 400, canvas.width, 200);
+            
+            // Trees
+            ctx.fillStyle = '#006400';
+            for (let i = 0; i < 5; i++) {
+                ctx.beginPath();
+                ctx.arc(50 + i * 100, 380, 40, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            // Frisbee
+            if (gameState.discVY !== 0 || gameState.discVX !== 0 || gameState.discY < 550) {
+                ctx.fillStyle = '#FF1493';
+                ctx.beginPath();
+                ctx.ellipse(gameState.discX, gameState.discY, 20, 8, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            // Player
+            ctx.fillStyle = '#4169E1';
+            ctx.fillRect(220, 500, 40, 60);
+            ctx.fillStyle = '#FFD700';
+            ctx.beginPath();
+            ctx.arc(240, 490, 20, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Throws counter
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 24px Courier New';
+            ctx.fillText('LANZAMIENTOS: ' + gameState.throws + '/5', 20, 40);
+        }
+        
+        // ============ TOUCH CONTROLS ============
+        function touchAction(action) {
+            const now = Date.now();
+            touchState[action] = true;
+            lastTouchTime[action] = now;
+            
+            // Visual feedback
+            const btn = document.getElementById('btn-' + action);
+            if (btn) {
+                btn.classList.add('pressed');
+                setTimeout(() => btn.classList.remove('pressed'), 150);
+            }
+            
+            // Game-specific actions
+            handleGameAction(action);
+            
+            setTimeout(() => {
+                touchState[action] = false;
+            }, 100);
+        }
+        
+        function handleGameAction(action) {
+            switch(currentGame) {
+                case 'halfpipe':
+                    if (action === 'action' && gameState.playerY >= 540) {
+                        gameState.playerVY = -15;
+                        gameState.score += 100;
+                        showScorePopup('＋100!');
+                    }
+                    break;
+                case 'footbag':
+                    if (action === 'action') {
+                        const px = gameState.playerX || 240;
+                        if (Math.abs(gameState.bagX - px) < 60 && gameState.bagY > 400) {
+                            gameState.bagVY = -12;
+                            gameState.bagVX = (Math.random() - 0.5) * 6;
+                            gameState.hits++;
+                            gameState.score += 50;
+                            document.getElementById('hud-score').textContent = gameState.score;
+                            showScorePopup('＋50!');
+                        }
+                    }
+                    break;
+                case 'frisbee':
+                    if (action === 'action' && gameState.discVY === 0) {
+                        gameState.discVX = (Math.random() - 0.5) * 8;
+                        gameState.discVY = -10;
+                    }
+                    break;
+            }
+        }
+        
+        function showScorePopup(text) {
+            const popup = document.getElementById('score-popup');
+            popup.textContent = text;
+            popup.style.animation = 'none';
+            popup.offsetHeight; // Trigger reflow
+            popup.style.animation = 'scorePop 1s forwards';
+        }
+        
+        function endGame() {
+            gameState.gameOver = true;
+            if (gameLoop) cancelAnimationFrame(gameLoop);
+            
+            document.getElementById('final-score').textContent = gameState.score;
+            
+            let message = 'Puntos conseguidos';
+            if (gameState.score >= 1000) message = '¡Eres una leyenda californiana! 🌊';
+            else if (gameState.score >= 500) message = '¡Buen trabajo, radical! 🤙';
+            else if (gameState.score >= 100) message = 'No está mal para principiantes';
+            else message = '¡Sigue practicando!';
+            
+            document.getElementById('result-message').textContent = message;
+            showScreen('result-screen');
+        }
+        
+        // Prevent default touch behaviors
+        document.addEventListener('touchstart', function(e) {
+            e.preventDefault();
+        }, { passive: false });
+        
+        document.addEventListener('touchmove', function(e) {
+            e.preventDefault();
+        }, { passive: false });
+    </script>
+</body>
+</html>
